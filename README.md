@@ -140,19 +140,7 @@ http://localhost:7860
 
 This project is configured for **Docker Spaces**.
 
-### Required README header
 
-```
----
-title: University Management System
-emoji: 🏫
-colorFrom: purple
-colorTo: blue
-sdk: docker
-app_file: app.py
-pinned: false
----
-```
 
 ### Deployment Steps
 
