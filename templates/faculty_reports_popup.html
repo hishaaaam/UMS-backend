@@ -1,0 +1,158 @@
+<div class="p-2">
+    <div class="mb-4 pb-3 border-bottom">
+        <h2 class="font-semibold text-2xl m-0"><i class="fas fa-chart-line text-primary mr-2"></i> Student Reports</h2>
+        <p class="text-muted text-sm m-0 mt-1">View detailed academic reports and performance analytics for each student
+        </p>
+    </div>
+
+    <div class="form-group mb-4 relative w-full max-w-lg">
+        <div class="absolute inset-y-0 left-0 pl-3 d-flex align-center pointer-events-none"
+            style="top: 25px; left: 15px; position: absolute; color: #4b5563;">
+            <i class="fas fa-search"></i>
+        </div>
+        <input type="text" id="searchInput" onkeyup="searchStudents()" class="form-control" style="padding-left: 45px;"
+            placeholder="Search students by name, ID, or program...">
+    </div>
+
+    <!-- Summary Stats -->
+    <div class="dashboard-grid-3 mb-4">
+        <div class="card-base p-4 d-flex align-center gap-4 bg-background border">
+            <div class="stat-icon bg-info-light text-info" style="width: 48px; height: 48px; font-size: 20px;"><i
+                    class="fas fa-users"></i></div>
+            <div>
+                <strong class="d-block font-bold text-2xl m-0">{{ students|length }}</strong>
+                <span class="text-xs text-muted uppercase tracking-wide">Total Students</span>
+            </div>
+        </div>
+        <div class="card-base p-4 d-flex align-center gap-4 bg-background border">
+            <div class="stat-icon bg-success-light text-success" style="width: 48px; height: 48px; font-size: 20px;"><i
+                    class="fas fa-trophy"></i></div>
+            <div>
+                <strong class="d-block font-bold text-2xl m-0">{{ students|selectattr('cgpa', '>=', 8.0)|list|length
+                    }}</strong>
+                <span class="text-xs text-muted uppercase tracking-wide">CGPA ≥ 8.0</span>
+            </div>
+        </div>
+        <div class="card-base p-4 d-flex align-center gap-4 bg-background border">
+            <div class="stat-icon bg-primary-light text-primary" style="width: 48px; height: 48px; font-size: 20px;"><i
+                    class="fas fa-chart-pie"></i></div>
+            <div>
+                <strong class="d-block font-bold text-2xl m-0">{{ "%.2f"|format((students|map(attribute='cgpa')|sum or
+                    0.0) / ([students|length, 1]|max)) }}</strong>
+                <span class="text-xs text-muted uppercase tracking-wide">Average CGPA</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-container shadow-sm border rounded">
+        <table class="table" id="studentsTable">
+            <thead class="bg-surface sticky top-0" style="z-index: 10;">
+                <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Program</th>
+                    <th>Semester</th>
+                    <th>CGPA</th>
+                    <th class="text-right">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr class="table-row-hover">
+                    <td class="font-semibold text-main">{{ student.student_id }}</td>
+                    <td class="font-medium">
+                        <div class="d-flex flex-column gap-1">
+                            <span>{{ student.full_name }}</span>
+                            <span class="text-xs text-muted"><i class="fas fa-envelope mr-1"></i> {{ student.email
+                                }}</span>
+                        </div>
+                    </td>
+                    <td>{{ student.program }}</td>
+                    <td><span class="badge bg-surface border text-muted">Sem {{ student.semester }}</span></td>
+                    <td>
+                        <span
+                            class="badge {{ 'bg-success-light text-success' if student.cgpa >= 8.0 else 'bg-info-light text-info' if student.cgpa >= 7.0 else 'bg-warning-light text-warning' }} font-bold text-sm">
+                            {{ "%.2f"|format(student.cgpa or 0.0) }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex justify-end gap-2">
+                            <button class="btn btn-secondary btn-sm text-primary border-primary-light"
+                                onclick="viewStudentDetail({{ student.id }})">
+                                <i class="fas fa-eye mr-1"></i> Report
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-user-graduate text-4xl mb-3 text-light"></i>
+                            <h3 class="font-semibold text-lg m-0 mb-2">No students found</h3>
+                            <p class="m-0">There are no students matching your criteria.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .max-w-lg {
+        max-width: 32rem;
+    }
+
+    .relative {
+        position: relative;
+    }
+
+    .absolute {
+        position: absolute;
+    }
+
+    .w-full {
+        width: 100%;
+    }
+
+    .pointer-events-none {
+        pointer-events: none;
+    }
+
+    .tracking-wide {
+        letter-spacing: 0.5px;
+    }
+
+    .bg-background {
+        background: var(--background);
+    }
+
+    .d-block {
+        display: block;
+    }
+
+    .text-right {
+        text-align: right;
+    }
+
+    .justify-end {
+        justify-content: flex-end;
+    }
+
+    .border-primary-light {
+        border-color: var(--primary-light);
+        background-color: white;
+    }
+
+    .border-primary-light:hover {
+        background-color: var(--primary-light) !important;
+        color: var(--primary) !important;
+    }
+
+    .table-container {
+        max-height: 500px;
+        overflow-y: auto;
+    }
+</style>

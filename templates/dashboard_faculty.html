@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Faculty Dashboard - University Management System{% endblock %}
+{% block page_title %}Faculty Dashboard{% endblock %}
+
+{% block content %}
+<div class="faculty-dashboard">
+    <!-- Faculty Profile Header -->
+    <div class="card-base mb-4 user-profile-header">
+        <div class="profile-info-wrap">
+            <div class="profile-avatar">
+                <i class="fas fa-chalkboard-teacher"></i>
+            </div>
+            <div class="profile-details">
+                <h2 style="font-size: 24px;">{{ session.full_name }}</h2>
+                <div class="profile-meta d-flex gap-4 mt-2 text-muted">
+                    <span><i class="fas fa-id-badge"></i> {{ data.faculty.faculty_id }}</span>
+                    <span><i class="fas fa-building"></i> {{ data.faculty.department }}</span>
+                    <span><i class="fas fa-star"></i> {{ data.faculty.designation }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <h3 class="font-semibold text-lg mb-3">Quick Actions</h3>
+        <div class="dashboard-grid-4">
+            <div class="card-base card-hover p-4 text-center cursor-pointer" onclick="openPopup('classes')">
+                <div class="action-icon mb-3" style="background: var(--primary-gradient);">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h4 class="font-semibold mb-1">My Classes</h4>
+                <p class="text-sm text-muted">Manage assigned classes</p>
+            </div>
+
+            <div class="card-base card-hover p-4 text-center cursor-pointer" onclick="openPopup('classes')">
+                <div class="action-icon mb-3" style="background: var(--secondary-gradient);">
+                    <i class="fas fa-clipboard-check"></i>
+                </div>
+                <h4 class="font-semibold mb-1">Attendance</h4>
+                <p class="text-sm text-muted">Mark today's attendance</p>
+            </div>
+
+            <div class="card-base card-hover p-4 text-center cursor-pointer" onclick="openPopup('assignments')">
+                <div class="action-icon mb-3" style="background: var(--accent-gradient);">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <h4 class="font-semibold mb-1">Assignments</h4>
+                <p class="text-sm text-muted">Create & review tasks</p>
+            </div>
+
+            <div class="card-base card-hover p-4 text-center cursor-pointer" onclick="openPopup('reports')">
+                <div class="action-icon mb-3" style="background: linear-gradient(135deg, #10b981 0%, #34d399 100%);">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h4 class="font-semibold mb-1">Reports</h4>
+                <p class="text-sm text-muted">View student analytics</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid-2">
+        <!-- Announcements -->
+        <div class="card-base p-4">
+            <div class="d-flex justify-between align-center mb-4">
+                <h3 class="font-semibold"><i class="fas fa-bullhorn text-primary mr-2"></i> Announcements</h3>
+            </div>
+
+            <div class="announcements-list">
+                {% if data.announcements %}
+                {% for ann in data.announcements %}
+                <div class="announcement-item py-3 border-bottom">
+                    <div class="d-flex gap-3">
+                        <div class="announcement-icon mt-1">
+                            <div
+                                style="width: 32px; height: 32px; border-radius: 50%; background: var(--info-light); color: var(--info); display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-info"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h4 class="text-md mb-1" style="font-weight: 600;">{{ ann.title }}</h4>
+                            <p class="text-muted text-sm">{{ ann.content[:150] }}{% if ann.content|length > 150 %}...{%
+                                endif %}</p>
+                            <span class="text-xs text-light mt-2 d-block"><i class="far fa-clock"></i> {{ ann.created_at
+                                }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="fas fa-inbox text-4xl mb-3 text-light"></i>
+                    <p>No new announcements</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Activities -->
+        <div class="card-base p-4">
+            <h3 class="font-semibold mb-4"><i class="fas fa-history text-primary mr-2"></i> Recent Activities</h3>
+
+            <div class="activities-list">
+                <div class="activity-item d-flex gap-3 py-3 border-bottom">
+                    <div class="activity-icon-sm bg-success-light text-success">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="activity-content flex-1">
+                        <h4 class="text-sm font-semibold m-0">Attendance Marked</h4>
+                        <p class="text-sm text-muted m-0 mt-1">Marked attendance for CS301 - Data Structures</p>
+                        <span class="text-xs text-light mt-1 d-block">2 hours ago</span>
+                    </div>
+                </div>
+
+                <div class="activity-item d-flex gap-3 py-3 border-bottom">
+                    <div class="activity-icon-sm bg-primary-light text-primary">
+                        <i class="fas fa-upload"></i>
+                    </div>
+                    <div class="activity-content flex-1">
+                        <h4 class="text-sm font-semibold m-0">Assignment Created</h4>
+                        <p class="text-sm text-muted m-0 mt-1">Created new assignment for Operating Systems</p>
+                        <span class="text-xs text-light mt-1 d-block">1 day ago</span>
+                    </div>
+                </div>
+
+                <div class="activity-item d-flex gap-3 py-3 border-bottom">
+                    <div class="activity-icon-sm bg-warning-light text-warning">
+                        <i class="fas fa-file-signature"></i>
+                    </div>
+                    <div class="activity-content flex-1">
+                        <h4 class="text-sm font-semibold m-0">Grades Submitted</h4>
+                        <p class="text-sm text-muted m-0 mt-1">Submitted midterm grades for Database Management</p>
+                        <span class="text-xs text-light mt-1 d-block">3 days ago</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Container -->
+<div id="popupModal" class="modal-overlay">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Details</h2>
+            <button class="modal-close" onclick="closePopup()">&times;</button>
+        </div>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<style>
+    .user-profile-header {
+        padding: 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM34 90c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm56-76c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zM12 86c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm28-65c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm23-11c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-6 60c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm29 22c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zM32 63c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm57-13c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm-9-21c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM60 91c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2zM35 41c1.105 0 2-.895 2-2s-.895-2-2-2-2 .895-2 2 .895 2 2 2z' fill='%23667eea' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E") var(--surface);
+    }
+
+    .profile-info-wrap {
+        display: flex;
+        gap: 24px;
+        align-items: center;
+    }
+
+    .profile-avatar {
+        width: 88px;
+        height: 88px;
+        background: var(--primary-gradient);
+        border-radius: var(--radius-full);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        color: white;
+        box-shadow: var(--shadow-colored);
+    }
+
+    .dashboard-grid-4 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 24px;
+    }
+
+    .cursor-pointer {
+        cursor: pointer;
+    }
+
+    .action-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: var(--radius-full);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: white;
+        margin: 0 auto;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .activity-icon-sm {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+    }
+
+    .bg-success-light {
+        background: var(--success-light);
+    }
+
+    .text-success {
+        color: var(--success);
+    }
+
+    .bg-primary-light {
+        background: var(--info-light);
+    }
+
+    .text-primary {
+        color: var(--primary);
+    }
+
+    .bg-warning-light {
+        background: var(--warning-light);
+    }
+
+    .text-warning {
+        color: var(--warning);
+    }
+
+    .flex-1 {
+        flex: 1;
+    }
+
+    .m-0 {
+        margin: 0;
+    }
+
+    .text-lg {
+        font-size: 18px;
+    }
+
+    @media (max-width: 768px) {
+        .profile-meta {
+            flex-direction: column;
+            gap: 8px;
+        }
+    }
+</style>
+
+<script src="{{ url_for('static', filename='js/faculty_dashboard.js') }}"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        initFacultyDashboard({
+            classes: '{{ url_for("faculty_classes") }}',
+            assignments: '{{ url_for("faculty_assignments") }}',
+            reports: '{{ url_for("faculty_reports") }}',
+            markAttendanceBase: '/faculty/mark-attendance', // Hardcoding base for appending ID
+            saveAttendance: '{{ url_for("save_attendance") }}',
+            addAssignment: '{{ url_for("add_assignment") }}',
+            deleteAssignmentBase: '/faculty/delete-assignment',
+            studentDetailBase: '/faculty/student-detail'
+        });
+    });
+
+    // Modified openPopup and closePopup for new modal DOM structure if missing in faculty_dashboard.js
+    function closePopup() {
+        const modal = document.getElementById('popupModal');
+        if (modal) {
+            modal.classList.remove('active');
+            setTimeout(() => {
+                document.getElementById('modalBody').innerHTML = '';
+            }, 300);
+        }
+    }
+</script>
+{% endblock %}

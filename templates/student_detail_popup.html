@@ -1,0 +1,199 @@
+<div class="p-2">
+    <div class="mb-4 pb-3 border-bottom d-flex justify-between align-center">
+        <div class="d-flex align-center gap-3">
+            <button class="btn btn-secondary btn-sm" onclick="openPopup('reports')" title="Back to Reports"><i
+                    class="fas fa-arrow-left"></i></button>
+            <h2 class="font-semibold text-2xl m-0"><i class="fas fa-user-graduate text-primary mr-2"></i> Student Report
+            </h2>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-secondary btn-sm" onclick="window.print()"><i class="fas fa-print mr-1"></i>
+                Print</button>
+            <button class="btn btn-primary btn-sm" onclick="alert('Export PDF feature coming soon!')"><i
+                    class="fas fa-download mr-1"></i> Export PDF</button>
+        </div>
+    </div>
+
+    <!-- Student Info Card -->
+    <div class="card-base p-5 mb-5 text-white shadow-colored d-flex align-center justify-between flex-wrap gap-4"
+        style="background: var(--primary-gradient);">
+        <div class="d-flex align-center gap-4">
+            <div class="rounded-full d-flex align-center justify-center font-bold"
+                style="width: 80px; height: 80px; font-size: 32px; background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.3);">
+                {{ student.full_name[0] }}
+            </div>
+            <div>
+                <h3 class="font-bold text-2xl m-0 mb-1 leading-none text-white">{{ student.full_name }}</h3>
+                <p class="text-sm m-0" style="color: rgba(255,255,255,0.8);"><i class="fas fa-envelope mr-1"></i> {{
+                    student.email }}</p>
+                <div class="d-flex gap-3 mt-3 text-sm font-medium">
+                    <span class="px-2 py-1 rounded" style="background: rgba(255,255,255,0.15);">ID: {{
+                        student.student_id }}</span>
+                    <span class="px-2 py-1 rounded" style="background: rgba(255,255,255,0.15);">{{ student.program
+                        }}</span>
+                    <span class="px-2 py-1 rounded" style="background: rgba(255,255,255,0.15);">Sem {{ student.semester
+                        }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center p-3 rounded-lg"
+            style="background: rgba(0,0,0,0.15); border: 1px solid rgba(255,255,255,0.1);">
+            <span class="d-block text-xs uppercase tracking-wide mb-1" style="color: rgba(255,255,255,0.7);">Current
+                CGPA</span>
+            <span class="d-block font-bold leading-none text-white" style="font-size: 36px;">{{
+                "%.2f"|format(student.cgpa or 0.0) }}</span>
+        </div>
+    </div>
+
+    <!-- Attendance Section -->
+    <div class="card-base p-5 mb-5 border">
+        <h3 class="font-semibold text-xl mb-4"><i class="fas fa-chart-pie text-info mr-2"></i> Attendance Report</h3>
+
+        {% if attendance %}
+        <div class="dashboard-grid-3 mb-4">
+            {% for att in attendance %}
+            <div class="p-4 bg-background border rounded">
+                <div class="d-flex justify-between align-center mb-2">
+                    <strong class="font-semibold text-md">{{ att.subject_name }}</strong>
+                    <span class="badge bg-primary-light text-primary uppercase text-xs">{{ att.subject_code }}</span>
+                </div>
+
+                <div class="progress-container mb-2">
+                    <div class="progress-bar rounded-full {% if att.percentage >= 75 %}bg-success{% elif att.percentage >= 60 %}bg-warning{% else %}bg-danger{% endif %}"
+                        style="width: {{ att.percentage }}%;"></div>
+                </div>
+
+                <div class="d-flex justify-between align-center text-sm">
+                    <span
+                        class="font-bold {% if att.percentage >= 75 %}text-success{% elif att.percentage >= 60 %}text-warning{% else %}text-danger{% endif %}">{{
+                        "%.1f"|format(att.percentage or 0.0) }}%</span>
+                    <span class="text-muted">{{ att.attended_classes }}/{{ att.total_classes }} classes</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="dashboard-grid-3">
+            <div class="p-3 bg-surface border rounded d-flex align-center justify-between">
+                <div class="d-flex align-center gap-2">
+                    <i class="fas fa-calendar-check text-success" style="font-size: 20px;"></i>
+                    <span class="text-sm font-medium text-muted">Classes Attended</span>
+                </div>
+                <strong class="font-bold text-xl">{{ attendance|map(attribute='attended_classes')|sum }}</strong>
+            </div>
+            <div class="p-3 bg-surface border rounded d-flex align-center justify-between">
+                <div class="d-flex align-center gap-2">
+                    <i class="fas fa-calendar text-primary" style="font-size: 20px;"></i>
+                    <span class="text-sm font-medium text-muted">Total Classes</span>
+                </div>
+                <strong class="font-bold text-xl">{{ attendance|map(attribute='total_classes')|sum }}</strong>
+            </div>
+            <div class="p-3 bg-surface border rounded d-flex align-center justify-between">
+                <div class="d-flex align-center gap-2">
+                    <i class="fas fa-percentage text-info" style="font-size: 20px;"></i>
+                    <span class="text-sm font-medium text-muted">Overall Rate</span>
+                </div>
+                <strong class="font-bold text-xl">{{ "%.1f"|format((attendance|map(attribute='attended_classes')|sum or
+                    0.0) / ([attendance|map(attribute='total_classes')|sum, 1]|max) * 100) }}%</strong>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted bg-surface rounded border border-dashed">
+            <i class="fas fa-clipboard-list text-3xl mb-2 text-light"></i>
+            <p class="m-0">No attendance records available.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Assignments Section -->
+    <div class="card-base p-5 border">
+        <h3 class="font-semibold text-xl mb-4"><i class="fas fa-tasks text-accent mr-2"></i> Assignments Status</h3>
+
+        {% if assignments %}
+        <div class="table-container shadow-sm border rounded">
+            <table class="table">
+                <thead class="bg-surface">
+                    <tr>
+                        <th>Assignment</th>
+                        <th>Subject</th>
+                        <th>Due Date</th>
+                        <th class="text-right">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for assignment in assignments %}
+                    <tr class="table-row-hover">
+                        <td class="font-semibold text-main">{{ assignment.title }}</td>
+                        <td class="text-muted">{{ assignment.subject_name }}</td>
+                        <td class="text-muted"><i class="fas fa-calendar text-primary mr-1"></i> {{ assignment.due_date
+                            }}</td>
+                        <td class="text-right">
+                            <span
+                                class="badge {{ 'bg-warning-light text-warning' if assignment.status == 'pending' else 'bg-info-light text-info' if assignment.status == 'upcoming' else 'bg-success-light text-success' }} uppercase tracking-wide shadow-sm">
+                                {{ assignment.status|title }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted bg-surface rounded border border-dashed">
+            <i class="fas fa-file-alt text-3xl mb-2 text-light"></i>
+            <p class="m-0">No assignments assigned to this student currently.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .rounded-full {
+        border-radius: var(--radius-full);
+    }
+
+    .rounded-lg {
+        border-radius: var(--radius-lg);
+    }
+
+    .tracking-wide {
+        letter-spacing: 0.5px;
+    }
+
+    .shadow-colored {
+        box-shadow: var(--shadow-colored);
+    }
+
+    .bg-background {
+        background: var(--background);
+    }
+
+    .border-dashed {
+        border-style: dashed;
+    }
+
+    .leading-none {
+        line-height: 1;
+    }
+
+    .d-block {
+        display: block;
+    }
+
+    .text-right {
+        text-align: right;
+    }
+
+    .progress-container {
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: var(--radius-full);
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        height: 100%;
+        transition: width var(--transition-normal);
+    }
+</style>

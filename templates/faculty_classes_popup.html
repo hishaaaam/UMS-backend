@@ -1,0 +1,67 @@
+<div class="p-2">
+    <div class="mb-4 pb-3 border-bottom">
+        <h2 class="font-semibold text-2xl m-0"><i class="fas fa-users text-primary mr-2"></i> My Classes</h2>
+        <p class="text-muted text-sm m-0 mt-1">Select a class to mark attendance</p>
+    </div>
+
+    {% if classes %}
+    <div class="dashboard-grid-3">
+        {% for class in classes %}
+        <div class="card-base p-4 card-hover border bg-background text-center d-flex flex-column align-center">
+            <div class="mb-3">
+                <span class="badge bg-primary-gradient text-white uppercase tracking-wide px-3 py-1 shadow-colored">{{
+                    class.subject_code }}</span>
+            </div>
+            <h3 class="font-bold text-lg m-0 mb-1">{{ class.subject_name }}</h3>
+            <p class="text-sm font-semibold text-muted mb-3">{{ class.credits }} Credits</p>
+
+            <div class="d-flex align-center justify-center gap-2 mb-4 p-2 bg-surface border rounded w-full">
+                <i class="fas fa-user-graduate text-primary"></i>
+                <span class="font-bold text-main">{{ class.student_count }}</span>
+                <span class="text-xs text-muted uppercase tracking-wide">Students</span>
+            </div>
+
+            <button class="btn btn-primary w-full mt-auto" onclick="markAttendance({{ class.id }})">
+                <i class="fas fa-clipboard-check mr-2"></i> Mark Attendance
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted border border-dashed rounded bg-surface">
+        <i class="fas fa-chalkboard text-4xl mb-3 text-light"></i>
+        <h3 class="font-semibold text-lg m-0 mb-2">No assigned classes</h3>
+        <p class="m-0">You have no classes assigned for this semester.</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .tracking-wide {
+        letter-spacing: 0.5px;
+    }
+
+    .bg-background {
+        background: var(--background);
+    }
+
+    .bg-primary-gradient {
+        background: var(--primary-gradient);
+    }
+
+    .shadow-colored {
+        box-shadow: var(--shadow-colored);
+    }
+
+    .border-dashed {
+        border-style: dashed;
+    }
+
+    .w-full {
+        width: 100%;
+    }
+
+    .mt-auto {
+        margin-top: auto;
+    }
+</style>

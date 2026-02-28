@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Students - Admin Panel{% endblock %}
+{% block page_title %}Manage Students{% endblock %}
+
+{% block content %}
+<div class="card-base p-5">
+    <div class="card-header border-bottom pb-4 mb-4 d-flex justify-between align-center">
+        <div>
+            <h2 class="font-semibold text-xl m-0"><i class="fas fa-user-graduate text-primary mr-2"></i> Student Search
+                Directory</h2>
+            <p class="text-muted text-sm m-0 mt-2">Manage student records and performance reports</p>
+        </div>
+        <a href="{{ url_for('admin_add_user') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus mr-1"></i> Add
+            Student</a>
+    </div>
+
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Roll No</th>
+                    <th>Full Name</th>
+                    <th>Program</th>
+                    <th>Semester</th>
+                    <th>CGPA</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr class="table-row-hover">
+                    <td class="font-semibold text-main">{{ student.student_id }}</td>
+                    <td>
+                        <div class="d-flex align-center gap-3">
+                            <div class="bg-primary-light text-primary rounded-full d-flex align-center justify-center font-bold text-sm"
+                                style="width: 32px; height: 32px;">
+                                {{ student.full_name[0] }}
+                            </div>
+                            <span class="font-medium">{{ student.full_name }}</span>
+                        </div>
+                    </td>
+                    <td>{{ student.program }}</td>
+                    <td>Semester {{ student.semester }}</td>
+                    <td><span class="badge bg-info-light text-info">{{ "%.2f"|format(student.cgpa or 0.0) }}</span></td>
+                    <td>
+                        <div class="d-flex justify-end gap-2">
+                            <a href="{{ url_for('admin_student_detail', student_id=student.id) }}"
+                                class="btn btn-secondary btn-sm" title="View Report">
+                                <i class="fas fa-file-alt mr-1"></i> Report
+                            </a>
+                            <form action="{{ url_for('admin_remove_student', student_id=student.id) }}" method="POST"
+                                style="display: inline;"
+                                onsubmit="return confirm('Are you sure you want to remove this student? This will also delete their attendance and registrations.');">
+                                <button type="submit" class="btn btn-secondary btn-sm text-danger hover-danger"
+                                    title="Remove Student">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6">
+                        <div class="text-center py-5 text-muted">
+                            <i class="fas fa-users text-4xl mb-3 text-light"></i>
+                            <h3 class="font-semibold text-lg m-0 mb-2">No students found</h3>
+                            <p class="m-0">There are currently no students registered in the system.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .rounded-full {
+        border-radius: var(--radius-full);
+    }
+
+    .text-right {
+        text-align: right;
+    }
+
+    .justify-end {
+        justify-content: flex-end;
+    }
+
+    .hover-danger:hover {
+        background-color: var(--danger) !important;
+        color: white !important;
+        border-color: var(--danger) !important;
+    }
+</style>
+{% endblock %}

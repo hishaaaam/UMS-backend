@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - UniMS{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-grid-4 mb-4">
+    <div class="card-base p-4 d-flex align-center gap-4 card-hover">
+        <div class="stat-icon bg-primary-light text-primary">
+            <i class="fas fa-user-graduate"></i>
+        </div>
+        <div>
+            <h3 class="text-3xl font-bold m-0">{{ student_count }}</h3>
+            <p class="text-muted text-sm uppercase m-0 mt-1" style="letter-spacing: 0.5px;">Students</p>
+        </div>
+    </div>
+
+    <div class="card-base p-4 d-flex align-center gap-4 card-hover">
+        <div class="stat-icon bg-info-light text-info">
+            <i class="fas fa-chalkboard-teacher"></i>
+        </div>
+        <div>
+            <h3 class="text-3xl font-bold m-0">{{ faculty_count }}</h3>
+            <p class="text-muted text-sm uppercase m-0 mt-1" style="letter-spacing: 0.5px;">Faculty</p>
+        </div>
+    </div>
+
+    <div class="card-base p-4 d-flex align-center gap-4 card-hover">
+        <div class="stat-icon bg-warning-light text-warning">
+            <i class="fas fa-briefcase"></i>
+        </div>
+        <div>
+            <h3 class="text-3xl font-bold m-0">{{ drive_count }}</h3>
+            <p class="text-muted text-sm uppercase m-0 mt-1" style="letter-spacing: 0.5px;">Drives</p>
+        </div>
+    </div>
+
+    <div class="card-base p-4 d-flex align-center gap-4 card-hover">
+        <div class="stat-icon bg-success-light text-success">
+            <i class="fas fa-calendar-alt"></i>
+        </div>
+        <div>
+            <h3 class="text-3xl font-bold m-0">{{ event_count }}</h3>
+            <p class="text-muted text-sm uppercase m-0 mt-1" style="letter-spacing: 0.5px;">Events</p>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-grid-2">
+    <div class="card-base">
+        <div class="card-header border-bottom p-4 d-flex justify-between align-center">
+            <h3 class="font-semibold m-0 text-lg"><i class="fas fa-users-cog text-primary mr-2"></i> User Management
+            </h3>
+            <a href="{{ url_for('admin_add_user') }}" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add
+                User</a>
+        </div>
+        <div class="p-4">
+            <p class="text-muted mb-4">Manage and monitor roles, credentials, and details for all university
+                constituents.</p>
+
+            <div class="d-flex flex-column gap-3">
+                <a href="{{ url_for('admin_students') }}" class="action-item-panel card-hover">
+                    <div class="d-flex align-center gap-3">
+                        <div class="action-item-icon"><i class="fas fa-user-graduate"></i></div>
+                        <div class="font-semibold text-main">Manage Students</div>
+                    </div>
+                    <i class="fas fa-chevron-right text-light"></i>
+                </a>
+
+                <a href="{{ url_for('admin_faculties') }}" class="action-item-panel card-hover">
+                    <div class="d-flex align-center gap-3">
+                        <div class="action-item-icon bg-info-light text-info"><i class="fas fa-chalkboard-teacher"></i>
+                        </div>
+                        <div class="font-semibold text-main">Manage Faculty</div>
+                    </div>
+                    <i class="fas fa-chevron-right text-light"></i>
+                </a>
+
+                <a href="{{ url_for('admin_placements') }}" class="action-item-panel card-hover">
+                    <div class="d-flex align-center gap-3">
+                        <div class="action-item-icon bg-warning-light text-warning"><i class="fas fa-briefcase"></i>
+                        </div>
+                        <div class="font-semibold text-main">Placement Records</div>
+                    </div>
+                    <i class="fas fa-chevron-right text-light"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-base">
+        <div class="card-header border-bottom p-4">
+            <h3 class="font-semibold m-0 text-lg"><i class="fas fa-bullhorn text-accent mr-2"></i> Communications</h3>
+        </div>
+        <div class="p-4">
+            <form action="{{ url_for('admin_add_announcement') }}" method="POST" class="mb-5 p-4"
+                style="background: var(--background); border-radius: var(--radius-md);">
+                <h4 class="font-semibold mb-3">Post Announcement</h4>
+                <div class="form-group mb-3">
+                    <input type="text" id="title" name="title" class="form-control bg-surface" required
+                        placeholder="Announcement Title">
+                </div>
+                <div class="form-group mb-3">
+                    <textarea id="content" name="content" class="form-control bg-surface" required rows="3"
+                        placeholder="Write announcement details..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Broadcast Message</button>
+            </form>
+
+            <h4 class="font-semibold mb-3">Recent Broadcasts</h4>
+            <div class="announcement-list d-flex flex-column gap-3">
+                {% for ann in announcements %}
+                <div class="border p-3 rounded bg-surface">
+                    <div class="d-flex justify-between align-center mb-1">
+                        <h5 class="font-semibold m-0" style="font-size: 15px;">{{ ann.title }}</h5>
+                        <a href="{{ url_for('admin_delete_announcement', ann_id=ann.id) }}"
+                            class="text-danger hover-opacity" title="Delete">
+                            <i class="fas fa-trash-alt"></i>
+                        </a>
+                    </div>
+                    <p class="text-sm text-muted mb-2">{{ ann.content }}</p>
+                    <small class="text-xs text-light"><i class="far fa-clock"></i> {{ ann.created_at }}</small>
+                </div>
+                {% else %}
+                <div class="text-center py-4 text-muted border border-dashed rounded bg-surface">
+                    <p class="m-0">No active announcements.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dashboard-grid-4 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 24px;
+    }
+
+    .stat-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+    }
+
+    .bg-primary-light {
+        background: var(--info-light);
+        color: var(--primary);
+    }
+
+    .text-primary {
+        color: var(--primary);
+    }
+
+    .bg-info-light {
+        background: #e0e7ff;
+        color: #4338ca;
+    }
+
+    .text-info {
+        color: #4338ca;
+    }
+
+    .bg-warning-light {
+        background: var(--warning-light);
+        color: var(--warning);
+    }
+
+    .text-warning {
+        color: var(--warning);
+    }
+
+    .bg-success-light {
+        background: var(--success-light);
+        color: var(--success);
+    }
+
+    .text-success {
+        color: var(--success);
+    }
+
+    .text-accent {
+        color: var(--accent);
+    }
+
+    .m-0 {
+        margin: 0;
+    }
+
+    .text-3xl {
+        font-size: 28px;
+    }
+
+    .uppercase {
+        text-transform: uppercase;
+    }
+
+    .flex-column {
+        flex-direction: column;
+    }
+
+    .bg-surface {
+        background: var(--surface);
+    }
+
+    .border {
+        border: 1px solid var(--border);
+    }
+
+    .border-dashed {
+        border-style: dashed;
+    }
+
+    .rounded {
+        border-radius: var(--radius-md);
+    }
+
+    .action-item-panel {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        text-decoration: none;
+    }
+
+    .action-item-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: var(--radius-sm);
+        background: var(--info-light);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+
+    .text-main {
+        color: var(--text-main);
+    }
+
+    .hover-opacity {
+        opacity: 0.6;
+        transition: opacity var(--transition-fast);
+    }
+
+    .hover-opacity:hover {
+        opacity: 1;
+    }
+</style>
+{% endblock %}

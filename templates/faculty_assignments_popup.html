@@ -1,0 +1,171 @@
+<div class="p-2">
+    <div class="mb-4 pb-3 border-bottom d-flex justify-between align-center">
+        <div>
+            <h2 class="font-semibold text-2xl m-0"><i class="fas fa-tasks text-primary mr-2"></i> Manage Assignments
+            </h2>
+            <p class="text-muted text-sm m-0 mt-1">Add, edit, or delete assignments</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="toggleAddForm()">
+            <i class="fas fa-plus mr-1"></i> Add New
+        </button>
+    </div>
+
+    <!-- Add New Assignment Form -->
+    <div id="addAssignmentForm" class="bg-background border rounded p-4 mb-4" style="display: none;">
+        <h3 class="font-semibold text-lg mb-3">Create New Assignment</h3>
+        <form method="POST" action="{{ url_for('add_assignment') }}" onsubmit="handleAssignmentSubmit(event, this)">
+            <div class="dashboard-grid-2 mb-3" style="margin-bottom: 0;">
+                <div class="form-group mb-3">
+                    <label class="form-label">Subject</label>
+                    <select name="subject_id" class="form-control" required>
+                        <option value="">Select Subject</option>
+                        {% for subject in subjects %}
+                        <option value="{{ subject.id }}">{{ subject.subject_code }} - {{ subject.subject_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group mb-3">
+                    <label class="form-label">Due Date</label>
+                    <input type="date" name="due_date" class="form-control" required>
+                </div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="form-label">Title</label>
+                <input type="text" name="title" class="form-control" placeholder="e.g., Database Project" required>
+            </div>
+
+            <div class="form-group mb-4">
+                <label class="form-label">Description</label>
+                <textarea name="description" rows="3" class="form-control"
+                    placeholder="Assignment details..."></textarea>
+            </div>
+
+            <div class="d-flex justify-end gap-3 pt-3 border-top">
+                <button type="button" class="btn btn-secondary" onclick="toggleAddForm()">Cancel</button>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-plus mr-1"></i> Create
+                    Assignment</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Assignments List -->
+    <div>
+        <h3 class="font-semibold text-lg mb-3">Current Assignments</h3>
+
+        {% if assignments %}
+        <div class="d-flex flex-column gap-3">
+            {% for assignment in assignments %}
+            <div class="card-base p-4 border bg-surface" id="assignment-{{ assignment.id }}">
+                <div class="d-flex justify-between align-start mb-2">
+                    <div>
+                        <div class="d-flex align-center gap-2 mb-1">
+                            <h4 class="font-bold text-lg m-0">{{ assignment.title }}</h4>
+                            <span class="badge bg-primary-light text-primary uppercase tracking-wide">{{
+                                assignment.subject_code }}</span>
+                        </div>
+                        <p class="text-primary font-semibold text-sm m-0">{{ assignment.subject_name }}</p>
+                    </div>
+                    <span
+                        class="badge {{ 'bg-warning-light text-warning' if assignment.status == 'pending' else 'bg-info-light text-info' if assignment.status == 'upcoming' else 'bg-success-light text-success' }} uppercase tracking-wide">
+                        {{ assignment.status|title }}
+                    </span>
+                </div>
+
+                {% if assignment.description %}
+                <p class="text-sm text-muted mb-3" style="line-height: 1.5;">{{ assignment.description }}</p>
+                {% endif %}
+
+                <div class="d-flex justify-between align-center pt-3 border-top border-dashed">
+                    <span class="text-sm font-medium text-muted"><i class="fas fa-calendar mr-1 text-primary"></i> Due:
+                        {{ assignment.due_date }}</span>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-secondary btn-sm" onclick="editAssignment({{ assignment.id }})"
+                            title="Edit"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-secondary btn-sm text-danger hover-danger"
+                            onclick="deleteAssignment({{ assignment.id }}, '{{ assignment.title }}')" title="Delete"><i
+                                class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+
+                <!-- Edit Form (Hidden) -->
+                <div id="edit-form-{{ assignment.id }}" class="bg-background border rounded p-4 mt-3"
+                    style="display: none;">
+                    <form method="POST" action="{{ url_for('edit_assignment', assignment_id=assignment.id) }}"
+                        onsubmit="handleAssignmentSubmit(event, this)">
+                        <div class="form-group mb-3">
+                            <label class="form-label">Title</label>
+                            <input type="text" name="title" class="form-control" value="{{ assignment.title }}"
+                                required>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea name="description" rows="3"
+                                class="form-control">{{ assignment.description }}</textarea>
+                        </div>
+
+                        <div class="dashboard-grid-2 mb-3" style="margin-bottom: 0;">
+                            <div class="form-group mb-3">
+                                <label class="form-label">Due Date</label>
+                                <input type="date" name="due_date" class="form-control"
+                                    value="{{ assignment.due_date }}" required>
+                            </div>
+                            <div class="form-group mb-3">
+                                <label class="form-label">Status</label>
+                                <select name="status" class="form-control">
+                                    <option value="pending" {% if assignment.status=='pending' %}selected{% endif %}>
+                                        Pending</option>
+                                    <option value="upcoming" {% if assignment.status=='upcoming' %}selected{% endif %}>
+                                        Upcoming</option>
+                                    <option value="completed" {% if assignment.status=='completed' %}selected{% endif
+                                        %}>Completed</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-end gap-3 pt-3 border-top border-dashed">
+                            <button type="button" class="btn btn-secondary btn-sm"
+                                onclick="cancelEdit({{ assignment.id }})">Cancel</button>
+                            <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save mr-1"></i> Save
+                                Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted border border-dashed rounded bg-surface">
+            <i class="fas fa-clipboard text-4xl mb-3 text-light"></i>
+            <h3 class="font-semibold text-lg m-0 mb-2">No assignments created</h3>
+            <p class="m-0">Click the 'Add New' button to create one.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .tracking-wide {
+        letter-spacing: 0.5px;
+    }
+
+    .justify-end {
+        justify-content: flex-end;
+    }
+
+    .bg-background {
+        background: var(--background);
+    }
+
+    .border-dashed {
+        border-style: dashed;
+    }
+
+    .hover-danger:hover {
+        background-color: var(--danger) !important;
+        color: white !important;
+        border-color: var(--danger) !important;
+    }
+</style>
